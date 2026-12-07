@@ -76,10 +76,24 @@ fi
 
 # Optional JSON-RPC.  Off by default; set RPC_PASSWORD to enable.
 if [ -n "$RPC_PASSWORD" ]; then
+    RPC_ALLOWED_IPS="${RPC_ALLOWED_IPS:-127.0.0.1 ::1 172.16.0.0/12 10.0.0.0/8 192.168.0.0/16 fc00::/7}"
+    case "$RPC_ALLOWED_IPS" in
+        "*") ;;
+        *[!0-9A-Fa-f.:/[:space:]]*)
+            echo "ERROR: RPC_ALLOWED_IPS may only hold IPs and CIDR ranges, or a single *, refuse to render conf" >&2
+            exit 1
+            ;;
+    esac
+    rpc_ips=""
+    set -f
+    for ip in $RPC_ALLOWED_IPS; do
+        rpc_ips="$rpc_ips $ip;"
+    done
+    set +f
     export RPC_CONFIG="include \"rpc.modules.default.conf\";
 listen { ip *; port $RPC_PORT; options { rpc; }; };
-rpc-user admin { match { ip *; } rpc-class full; password \"$RPC_PASSWORD\"; };"
-    echo "RPC: enabled on port $RPC_PORT"
+rpc-user admin { match { ip {${rpc_ips} } } rpc-class full; password \"$RPC_PASSWORD\"; };"
+    echo "RPC: enabled on port $RPC_PORT for $RPC_ALLOWED_IPS"
 else
     export RPC_CONFIG=""
 fi
