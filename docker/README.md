@@ -49,6 +49,10 @@ upgrade.  To bring one up to the current defaults by hand:
 3. Copy `/etc/obbyircd/conf-defaults/scripts/example.js` from the
    image over `conf/scripts/example.js`, so delayed command results
    reach only the client that asked.
+4. If you use JSON-RPC, replace `match { ip *; }` in the `rpc-user`
+   block of `conf/obbyircd.conf` with the addresses of your RPC clients,
+   for example
+   `match { ip { 127.0.0.1; ::1; 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; } }`.
 
 Then restart the container.
 
@@ -109,6 +113,7 @@ path to use a bind mount instead of a named volume.
 | `FILEHOST_URL`    | *(unset)*              | Set to enable the `filehost {}` block. |
 | `RPC_PASSWORD`    | *(unset)*              | Set to enable JSON-RPC over `RPC_PORT`. |
 | `RPC_PORT`        | `8600`                 | Internal only. |
+| `RPC_ALLOWED_IPS` | loopback and private ranges | Addresses that may use JSON-RPC, as IPs and CIDR ranges separated by spaces, or `*` for any address. |
 | `CLOAK_KEY1/2/3`  | *(generated)*          | Set explicitly for stable cloaks across restarts / linked nodes. |
 | `INVITE_BASE_URL` | *(unset)*              | Prefix of invite links, e.g. `https://invite.example.com/i/`. |
 | `INVITE_PAGE_PORT` | *(unset)*             | Port of the invite page listener. Put a TLS reverse proxy in front, and add the port under `ports:` in `compose.yaml` or put the proxy on the Compose network. |
