@@ -141,6 +141,8 @@ int connect_flood_dns_finished(Client *client)
 
 int connect_flood_ip_change(Client *client, const char *oldip)
 {
+	/* We look up DNS again for the new IP, so we set this flag to count the connection once. */
+	client->flags |= CLIENT_FLAG_CONNECT_FLOOD_CHECKED;
 	return connect_flood_throttle(client, 0);
 }
 

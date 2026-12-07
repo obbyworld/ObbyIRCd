@@ -37,6 +37,20 @@ async def test_websocket_client_is_seen_with_its_forwarded_ip(proxied_ircd):
         await client.expect(lambda line: " 378 " in line and "203.0.113.7" in line)
 
 
+async def test_proxied_websocket_gets_three_connections_a_minute(proxied_ircd):
+    port = proxied_ircd.host_port(8080)
+    for attempt in range(3):
+        async with WsIrcClient("127.0.0.1", port, nick=f"try{attempt}", forwarded_for="203.0.113.20") as client:
+            await _welcome(client)
+
+    with pytest.raises((EOFError, WebSocketException)):
+        async with WsIrcClient("127.0.0.1", port, nick="try3", forwarded_for="203.0.113.20") as client:
+            await _welcome(client)
+
+    async with WsIrcClient("127.0.0.1", port, nick="other", forwarded_for="203.0.113.21") as client:
+        await _welcome(client)
+
+
 async def test_websocket_handshake_flood_bans_only_the_flooder(proxied_ircd):
     port = proxied_ircd.host_port(8080)
     async with WsIrcClient("127.0.0.1", port, nick="bystander", forwarded_for="203.0.113.10") as bystander:
